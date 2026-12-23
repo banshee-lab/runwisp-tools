@@ -13,6 +13,7 @@ RUN groupadd --gid $USER_GID $USERNAME \
 
 # Install system dependencies and official Docker CLI + Compose plugin
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    bzip2 \
     ca-certificates \
     curl \
     gnupg \
@@ -42,6 +43,14 @@ RUN ARCH=$(dpkg --print-architecture) && \
     else YQ_ARCH="amd64"; fi && \
     curl -sL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${YQ_ARCH} -o /usr/bin/yq && \
     chmod +x /usr/bin/yq
+
+# Install restic
+RUN ARCH=$(dpkg --print-architecture) && \
+    RESTIC_VERSION=$(curl -fsSL https://api.github.com/repos/restic/restic/releases/latest | jq -r '.tag_name' | sed 's/^v//') && \
+    curl -fsSL "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_${ARCH}.bz2" -o /tmp/restic.bz2 && \
+    bunzip2 /tmp/restic.bz2 && \
+    mv /tmp/restic /usr/local/bin/restic && \
+    chmod +x /usr/local/bin/restic
 
 # Install rclone
 RUN curl -sL https://rclone.org/install.sh | bash
